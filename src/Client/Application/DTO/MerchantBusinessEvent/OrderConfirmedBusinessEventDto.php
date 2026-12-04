@@ -36,7 +36,7 @@ class OrderConfirmedBusinessEventDto
 
 
     /**
-     * For non alma payment, almaPaymentId should be null
+     * For non alma payment, almaPaymentId should be null (an empty string is read as null)
      * For Alma payment, almaPaymentId should be a string
      *
      * @param bool $isAlmaP1X Whether the order was paid with Alma P1X
@@ -47,7 +47,7 @@ class OrderConfirmedBusinessEventDto
      * @param string|null $almaPaymentId Mandatory for Alma payments, should be null for non Alma payments
      * @throws ParametersException
      */
-    public function __construct(bool $isAlmaP1X, bool $isAlmaBNPL, bool $wasBNPLEligible, string $orderId, string $cartId, string $almaPaymentId = '')
+    public function __construct(bool $isAlmaP1X, bool $isAlmaBNPL, bool $wasBNPLEligible, string $orderId, string $cartId, ?string $almaPaymentId = null)
     {
         $this->setIsAlmaP1X($isAlmaP1X);
         $this->setIsAlmaBNPL($isAlmaBNPL);
@@ -118,23 +118,24 @@ class OrderConfirmedBusinessEventDto
         $this->cartId = $cartId;
     }
 
-    private function setAlmaPaymentId(string $almaPaymentId): void
+    private function setAlmaPaymentId(?string $almaPaymentId): void
     {
-        $this->almaPaymentId = $almaPaymentId;
+        $this->almaPaymentId = $almaPaymentId === '' ? null : $almaPaymentId;
     }
 
+    /**
+     * The API requires alma_payment_id on every event: null for a non Alma payment.
+     */
     public function toArray(): array
     {
-        return array_filter([
+        return [
             'event_type' => self::EVENT_TYPE,
             'is_alma_p1x' => $this->isAlmaP1X,
             'is_alma_bnpl' => $this->isAlmaBNPL,
             'was_bnpl_eligible' => $this->wasBNPLEligible,
             'order_id' => $this->orderId,
             'cart_id' => $this->cartId,
-            'alma_payment_id' => $this->almaPaymentId
-        ], function($value) {
-            return $value !== null && $value !== '' && !(is_array($value) && empty($value));
-        });
+            'alma_payment_id' => $this->almaPaymentId,
+        ];
     }
 }

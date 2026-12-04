@@ -21,10 +21,22 @@ class OrderConfirmedBusinessEventDtoTest extends MockeryTestCase
             'was_bnpl_eligible' => true,
             'order_id' => "42",
             'cart_id' => "54",
+            'alma_payment_id' => null,
         ];
 
         $event = new OrderConfirmedBusinessEventDto(false, false, true, '42', '54');
-        $this->assertEquals($data, $event->toArray());
+        $this->assertSame($data, $event->toArray());
+    }
+
+    /**
+     * @throws ParametersException
+     */
+    public function testEmptyAlmaPaymentIdIsSentAsNullForNonAlmaPayment()
+    {
+        $event = new OrderConfirmedBusinessEventDto(false, false, true, '42', '54', '');
+
+        $this->assertArrayHasKey('alma_payment_id', $event->toArray());
+        $this->assertNull($event->toArray()['alma_payment_id']);
     }
 
     public function testAlmaPaymentIdIsMandatoryForP1xAlmaPayment()
