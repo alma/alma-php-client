@@ -7,7 +7,7 @@ use Alma\Client\Application\DTO\DtoInterface;
 class CmsFeaturesDto  implements DtoInterface
 {
     private const WIDGET_SETTINGS_KEYS = [
-        'format',
+        'inline',
         'monochrome',
         'hide_border',
         'transition_delay',
@@ -31,7 +31,7 @@ class CmsFeaturesDto  implements DtoInterface
     private $widgetProductActivated;
 
     /**
-     * @var array{format?: string, monochrome?: bool, hide_border?: bool, transition_delay?: int, hide_if_not_eligible?: bool, cards?: string[]}|null
+     * @var array{inline?: bool, monochrome?: bool, hide_border?: bool, transition_delay?: int, hide_if_not_eligible?: bool, cards?: string[]}|null
      */
     private $widgetProductSettings;
 
@@ -41,7 +41,7 @@ class CmsFeaturesDto  implements DtoInterface
     private $widgetCartSameAsProduct;
 
     /**
-     * @var array{format?: string, monochrome?: bool, hide_border?: bool, transition_delay?: int, hide_if_not_eligible?: bool, cards?: string[]}|null
+     * @var array{inline?: bool, monochrome?: bool, hide_border?: bool, transition_delay?: int, hide_if_not_eligible?: bool, cards?: string[]}|null
      */
     private $widgetCartSettings;
 
@@ -151,7 +151,7 @@ class CmsFeaturesDto  implements DtoInterface
 
     /**
      * @param mixed $settings
-     * @return array{format?: string, monochrome?: bool, hide_border?: bool, transition_delay?: int, hide_if_not_eligible?: bool, cards?: string[]}|null
+     * @return array{inline?: bool, monochrome?: bool, hide_border?: bool, transition_delay?: int, hide_if_not_eligible?: bool, cards?: string[]}|null
      */
     private function widgetSettings($settings): ?array
     {

@@ -142,7 +142,7 @@ class CmsFeaturesTest extends MockeryTestCase
     public function testWidgetSettingsAreExported()
     {
         $productSettings = [
-            'format' => 'inline',
+            'inline' => true,
             'monochrome' => false,
             'hide_border' => true,
             'transition_delay' => -1,
@@ -150,7 +150,7 @@ class CmsFeaturesTest extends MockeryTestCase
             'cards' => ['cb', 'visa'],
         ];
         $cartSettings = [
-            'format' => 'standard',
+            'inline' => false,
             'monochrome' => true,
             'hide_border' => false,
             'transition_delay' => 5500,
@@ -172,14 +172,14 @@ class CmsFeaturesTest extends MockeryTestCase
     {
         $properties = (new CmsFeaturesDto([
             'widget_product_settings' => [
-                'format' => 'standard',
+                'inline' => false,
                 'monochrome' => null,
                 'cards' => [],
                 'animation' => true,
             ],
         ]))->toArray();
 
-        $this->assertSame(['format' => 'standard'], $properties['widget_product_settings']);
+        $this->assertSame(['inline' => false], $properties['widget_product_settings']);
     }
 
     public function testWidgetSettingsWithNoKnownSettingAreLeftOut()
@@ -196,7 +196,7 @@ class CmsFeaturesTest extends MockeryTestCase
     public function testWidgetSettingsThatAreNotAnArrayAreLeftOut()
     {
         $properties = (new CmsFeaturesDto([
-            'widget_product_settings' => 'inline',
+            'widget_product_settings' => true,
         ]))->toArray();
 
         $this->assertArrayNotHasKey('widget_product_settings', $properties);
