@@ -6,6 +6,15 @@ use Alma\Client\Application\DTO\DtoInterface;
 
 class CmsFeaturesDto  implements DtoInterface
 {
+    private const WIDGET_SETTINGS_KEYS = [
+        'inline',
+        'monochrome',
+        'hide_border',
+        'transition_delay',
+        'hide_if_not_eligible',
+        'cards',
+    ];
+
     /**
      * @var bool | null
      */
@@ -20,6 +29,21 @@ class CmsFeaturesDto  implements DtoInterface
      * @var bool | null
      */
     private $widgetProductActivated;
+
+    /**
+     * @var array{inline?: bool, monochrome?: bool, hide_border?: bool, transition_delay?: int, hide_if_not_eligible?: bool, cards?: string[]}|null
+     */
+    private $widgetProductSettings;
+
+    /**
+     * @var bool | null
+     */
+    private $widgetCartSameAsProduct;
+
+    /**
+     * @var array{inline?: bool, monochrome?: bool, hide_border?: bool, transition_delay?: int, hide_if_not_eligible?: bool, cards?: string[]}|null
+     */
+    private $widgetCartSettings;
 
     /**
      * @var array|null
@@ -80,6 +104,9 @@ class CmsFeaturesDto  implements DtoInterface
         $this->almaEnabled = $cmsFeaturesDataArray['alma_enabled'] ?? null;
         $this->widgetCartActivated = $cmsFeaturesDataArray['widget_cart_activated'] ?? null;
         $this->widgetProductActivated = $cmsFeaturesDataArray['widget_product_activated'] ?? null;
+        $this->widgetProductSettings = $this->widgetSettings($cmsFeaturesDataArray['widget_product_settings'] ?? null);
+        $this->widgetCartSameAsProduct = $cmsFeaturesDataArray['widget_cart_same_as_product'] ?? null;
+        $this->widgetCartSettings = $this->widgetSettings($cmsFeaturesDataArray['widget_cart_settings'] ?? null);
         $this->usedFeePlans = $cmsFeaturesDataArray['used_fee_plans'] ?? null;
         $this->inPageActivated = $cmsFeaturesDataArray['in_page_activated'] ?? null;
         $this->logActivated = $cmsFeaturesDataArray['log_activated'] ?? null;
@@ -102,6 +129,9 @@ class CmsFeaturesDto  implements DtoInterface
             'alma_enabled' => $this->almaEnabled,
             'widget_cart_activated' => $this->widgetCartActivated,
             'widget_product_activated' => $this->widgetProductActivated,
+            'widget_product_settings' => $this->widgetProductSettings,
+            'widget_cart_same_as_product' => $this->widgetCartSameAsProduct,
+            'widget_cart_settings' => $this->widgetCartSettings,
             'used_fee_plans' => $this->usedFeePlans,
             'in_page_activated' => $this->inPageActivated,
             'log_activated' => $this->logActivated,
@@ -117,5 +147,25 @@ class CmsFeaturesDto  implements DtoInterface
             // But keep false or 0 values
             return !is_null($value) && $value !== '';
         });
+    }
+
+    /**
+     * @param mixed $settings
+     * @return array{inline?: bool, monochrome?: bool, hide_border?: bool, transition_delay?: int, hide_if_not_eligible?: bool, cards?: string[]}|null
+     */
+    private function widgetSettings($settings): ?array
+    {
+        if (!is_array($settings)) {
+            return null;
+        }
+
+        $settings = array_filter(
+            array_intersect_key($settings, array_flip(self::WIDGET_SETTINGS_KEYS)),
+            function ($value) {
+                return !is_null($value) && $value !== [];
+            }
+        );
+
+        return $settings === [] ? null : $settings;
     }
 }
