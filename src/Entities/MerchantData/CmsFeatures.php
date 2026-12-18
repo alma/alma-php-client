@@ -5,6 +5,18 @@ namespace Alma\API\Entities\MerchantData;
 class CmsFeatures
 {
     /**
+     * @var string[]
+     */
+    private static $widgetSettingsKeys = [
+        'inline',
+        'monochrome',
+        'hide_border',
+        'transition_delay',
+        'hide_if_not_eligible',
+        'cards',
+    ];
+
+    /**
      * @var bool | null
      */
     private $almaEnabled;
@@ -18,6 +30,21 @@ class CmsFeatures
      * @var bool | null
      */
     private $widgetProductActivated;
+
+    /**
+     * @var array{inline?: bool, monochrome?: bool, hide_border?: bool, transition_delay?: int, hide_if_not_eligible?: bool, cards?: string[]}|null
+     */
+    private $widgetProductSettings;
+
+    /**
+     * @var bool | null
+     */
+    private $widgetCartSameAsProduct;
+
+    /**
+     * @var array{inline?: bool, monochrome?: bool, hide_border?: bool, transition_delay?: int, hide_if_not_eligible?: bool, cards?: string[]}|null
+     */
+    private $widgetCartSettings;
 
     /**
      * @var array|null
@@ -78,6 +105,9 @@ class CmsFeatures
         $this->almaEnabled = isset($cmsFeaturesDataArray['alma_enabled']) ? $cmsFeaturesDataArray['alma_enabled'] : null;
         $this->widgetCartActivated = isset($cmsFeaturesDataArray['widget_cart_activated']) ? $cmsFeaturesDataArray['widget_cart_activated'] : null;
         $this->widgetProductActivated = isset($cmsFeaturesDataArray['widget_product_activated']) ? $cmsFeaturesDataArray['widget_product_activated'] : null;
+        $this->widgetProductSettings = $this->widgetSettings(isset($cmsFeaturesDataArray['widget_product_settings']) ? $cmsFeaturesDataArray['widget_product_settings'] : null);
+        $this->widgetCartSameAsProduct = isset($cmsFeaturesDataArray['widget_cart_same_as_product']) ? $cmsFeaturesDataArray['widget_cart_same_as_product'] : null;
+        $this->widgetCartSettings = $this->widgetSettings(isset($cmsFeaturesDataArray['widget_cart_settings']) ? $cmsFeaturesDataArray['widget_cart_settings'] : null);
         $this->usedFeePlans = isset($cmsFeaturesDataArray['used_fee_plans']) ? $cmsFeaturesDataArray['used_fee_plans'] : null;
         $this->inPageActivated = isset($cmsFeaturesDataArray['in_page_activated']) ? $cmsFeaturesDataArray['in_page_activated'] : null;
         $this->logActivated = isset($cmsFeaturesDataArray['log_activated']) ? $cmsFeaturesDataArray['log_activated'] : null;
@@ -100,6 +130,9 @@ class CmsFeatures
             'alma_enabled' => $this->almaEnabled,
             'widget_cart_activated' => $this->widgetCartActivated,
             'widget_product_activated' => $this->widgetProductActivated,
+            'widget_product_settings' => $this->widgetProductSettings,
+            'widget_cart_same_as_product' => $this->widgetCartSameAsProduct,
+            'widget_cart_settings' => $this->widgetCartSettings,
             'used_fee_plans' => $this->usedFeePlans,
             'in_page_activated' => $this->inPageActivated,
             'log_activated' => $this->logActivated,
@@ -115,5 +148,25 @@ class CmsFeatures
             // But keep false or 0 values
             return !is_null($value) && $value !== '';
         });
+    }
+
+    /**
+     * @param mixed $settings
+     * @return array{inline?: bool, monochrome?: bool, hide_border?: bool, transition_delay?: int, hide_if_not_eligible?: bool, cards?: string[]}|null
+     */
+    private function widgetSettings($settings)
+    {
+        if (!is_array($settings)) {
+            return null;
+        }
+
+        $settings = array_filter(
+            array_intersect_key($settings, array_flip(self::$widgetSettingsKeys)),
+            function ($value) {
+                return !is_null($value) && $value !== [];
+            }
+        );
+
+        return $settings === [] ? null : $settings;
     }
 }
