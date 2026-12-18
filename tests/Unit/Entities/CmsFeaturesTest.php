@@ -58,11 +58,17 @@ class CmsFeaturesTest extends TestCase
 			'country_restriction' => null,
 			'is_multisite' => null,
 			'custom_widget_css' => null,
+			'widget_product_settings' => null,
+			'widget_cart_same_as_product' => null,
+			'widget_cart_settings' => null,
 		];
 
 		$cmsFeatures = new CmsFeatures($data);
 		$properties = $cmsFeatures->getProperties();
 
+        $this->assertArrayNotHasKey('widget_product_settings', $properties);
+        $this->assertArrayNotHasKey('widget_cart_same_as_product', $properties);
+        $this->assertArrayNotHasKey('widget_cart_settings', $properties);
         $this->assertArrayNotHasKey('alma_enabled', $properties);
         $this->assertArrayNotHasKey('widget_cart_activated', $properties);
         $this->assertArrayNotHasKey('widget_product_activated', $properties);
@@ -131,5 +137,72 @@ class CmsFeaturesTest extends TestCase
         $this->assertArrayNotHasKey('country_restriction', $properties);
         $this->assertArrayNotHasKey('is_multisite', $properties);
         $this->assertArrayNotHasKey('custom_widget_css', $properties);
+    }
+
+    public function testWidgetSettingsAreExported()
+    {
+        $productSettings = [
+            'inline' => true,
+            'monochrome' => false,
+            'hide_border' => true,
+            'transition_delay' => -1,
+            'hide_if_not_eligible' => false,
+            'cards' => ['cb', 'visa'],
+        ];
+        $cartSettings = [
+            'inline' => false,
+            'monochrome' => true,
+            'hide_border' => false,
+            'transition_delay' => 5500,
+            'hide_if_not_eligible' => true,
+        ];
+
+        $cmsFeatures = new CmsFeatures([
+            'widget_product_settings' => $productSettings,
+            'widget_cart_same_as_product' => false,
+            'widget_cart_settings' => $cartSettings,
+        ]);
+        $properties = $cmsFeatures->getProperties();
+
+        $this->assertSame($productSettings, $properties['widget_product_settings']);
+        $this->assertFalse($properties['widget_cart_same_as_product']);
+        $this->assertSame($cartSettings, $properties['widget_cart_settings']);
+    }
+
+    public function testWidgetSettingsKeepOnlyTheKnownSettings()
+    {
+        $cmsFeatures = new CmsFeatures([
+            'widget_product_settings' => [
+                'inline' => false,
+                'monochrome' => null,
+                'cards' => [],
+                'animation' => true,
+            ],
+        ]);
+        $properties = $cmsFeatures->getProperties();
+
+        $this->assertSame(['inline' => false], $properties['widget_product_settings']);
+    }
+
+    public function testWidgetSettingsWithNoKnownSettingAreLeftOut()
+    {
+        $cmsFeatures = new CmsFeatures([
+            'widget_product_settings' => [],
+            'widget_cart_settings' => ['cards' => [], 'animation' => false],
+        ]);
+        $properties = $cmsFeatures->getProperties();
+
+        $this->assertArrayNotHasKey('widget_product_settings', $properties);
+        $this->assertArrayNotHasKey('widget_cart_settings', $properties);
+    }
+
+    public function testWidgetSettingsThatAreNotAnArrayAreLeftOut()
+    {
+        $cmsFeatures = new CmsFeatures([
+            'widget_product_settings' => true,
+        ]);
+        $properties = $cmsFeatures->getProperties();
+
+        $this->assertArrayNotHasKey('widget_product_settings', $properties);
     }
 }
